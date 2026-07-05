@@ -1,1 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Radiopharmacy // Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A1412;
+    --surface:#122420;
+    --surface-2:#0D1917;
+    --line:#20403A;
+    --line-soft:#17302B;
+    --glow:#6EEBB0;
+    --glow-soft:rgba(110,235,176,.16);
+    --glow-soft-2:rgba(110,235,176,.30);
+    --amber:#F2B705;
+    --amber-soft:rgba(242,183,5,.14);
+    --text:#EAF3EE;
+    --text-dim:#8FAFA3;
+    --text-faint:#4C6960;
+    --mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans:'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --radius:18px;
+  }
 
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(0deg, rgba(110,235,176,.025) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(90deg, rgba(110,235,176,.025) 0 1px, transparent 1px 34px),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    min-height:100dvh;
+    overflow-x:hidden;
+  }
+
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    padding:20px 18px calc(18px + env(safe-area-inset-bottom));
+    position:relative;
+  }
+
+  /* ambient watermark */
+  .app::before{
+    content:"";
+    position:fixed;
+    right:-140px; bottom:-140px;
+    width:420px; height:420px;
+    background:radial-gradient(circle, var(--glow-soft) 0%, transparent 70%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    position:relative;
+    z-index:1;
+  }
+  .brand{ display:flex; align-items:center; gap:9px; min-width:0; }
+  .brand svg{ flex:none; color:var(--glow); }
+  .brand-text{ min-width:0; }
+  .brand-title{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--text);
+    font-weight:600;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .brand-sub{
+    font-family:var(--sans);
+    font-size:11px;
+    color:var(--text-faint);
+    margin-top:2px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .counter{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:5px 9px;
+    white-space:nowrap;
+    flex:none;
+  }
+
+  /* category chips */
+  .chips{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:16px 0 4px;
+    scrollbar-width:none;
+    position:relative;
+    z-index:1;
+  }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex:none;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    background:transparent;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:7px 13px;
+    cursor:pointer;
+    transition:all .15s ease;
+    white-space:nowrap;
+  }
+  .chip:hover{ border-color:var(--glow-soft-2); color:var(--text); }
+  .chip.active{
+    border-color:var(--glow);
+    color:var(--glow);
+    background:var(--glow-soft);
+    box-shadow:0 0 16px -4px var(--glow-soft-2);
+  }
+
+  /* dosimeter */
+  .dosimeter{ margin-top:10px; position:relative; z-index:1; }
+  .dosimeter-label{
+    display:flex;
+    justify-content:space-between;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    margin-bottom:6px;
+  }
+  .dosimeter-label span:last-child{ color:var(--text-dim); }
+  .dosimeter-track{
+    height:5px;
+    border-radius:999px;
+    background:var(--surface-2);
+    border:1px solid var(--line-soft);
+    overflow:hidden;
+  }
+  .dosimeter-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--glow), var(--amber));
+    transition:width .35s ease;
+  }
+
+  /* stage */
+  .stage{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:22px 0;
+    position:relative;
+    z-index:1;
+    perspective:1600px;
+  }
+
+  .card{
+    width:100%;
+    min-height:300px;
+    position:relative;
+    cursor:pointer;
+  }
+  .card-inner{
+    position:relative;
+    width:100%;
+    height:100%;
+    min-height:300px;
+    transform-style:preserve-3d;
+    transition:transform .55s cubic-bezier(.4,.2,.2,1);
+  }
+  .card-inner.flipped{ transform:rotateY(180deg); }
+
+  .face{
+    position:absolute;
+    inset:0;
+    backface-visibility:hidden;
+    border-radius:var(--radius);
+    border:1px solid var(--line);
+    background:var(--surface);
+    padding:30px 26px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:14px;
+    box-shadow:0 0 0 1px rgba(0,0,0,.25), 0 24px 60px -28px rgba(0,0,0,.7);
+    overflow-y:auto;
+  }
+  .face.back{ transform:rotateY(180deg); border-color:rgba(110,235,176,.35); }
+
+  .corner{ position:absolute; width:16px; height:16px; opacity:.5; }
+  .corner.tl{ top:10px; left:10px; border-top:2px solid var(--glow); border-left:2px solid var(--glow); border-radius:4px 0 0 0; }
+  .corner.tr{ top:10px; right:10px; border-top:2px solid var(--glow); border-right:2px solid var(--glow); border-radius:0 4px 0 0; }
+  .corner.bl{ bottom:10px; left:10px; border-bottom:2px solid var(--glow); border-left:2px solid var(--glow); border-radius:0 0 0 4px; }
+  .corner.br{ bottom:10px; right:10px; border-bottom:2px solid var(--glow); border-right:2px solid var(--glow); border-radius:0 0 4px 0; }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--amber);
+  }
+  .prompt{
+    font-family:var(--sans);
+    font-size:clamp(16px,4.4vw,20px);
+    line-height:1.5;
+    color:var(--text);
+    margin:0;
+    max-width:34ch;
+  }
+  .face.front .prompt{ font-weight:500; }
+  .face.back .prompt{ font-weight:400; color:#DFF5EA; }
+
+  .hint{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    animation:pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{ opacity:.45; } 50%{ opacity:1; } }
+
+  .blip{
+    position:absolute;
+    top:14px; right:14px;
+    color:var(--glow);
+    opacity:.3;
+    transform:scale(1);
+  }
+  .card-inner.scanning .blip{
+    animation:blipPulse .6s ease;
+  }
+  @keyframes blipPulse{
+    0%{ transform:scale(1); opacity:.3; }
+    35%{ transform:scale(1.35); opacity:1; }
+    100%{ transform:scale(1); opacity:.3; }
+  }
+
+  .scanline{
+    position:absolute;
+    left:6%; right:6%;
+    height:2px;
+    top:-5%;
+    background:linear-gradient(90deg, transparent, var(--glow), transparent);
+    opacity:0;
+    pointer-events:none;
+  }
+  .card-inner.scanning .scanline{
+    animation:sweep .6s ease;
+  }
+  @keyframes sweep{
+    0%{ top:-5%; opacity:.9; }
+    100%{ top:105%; opacity:0; }
+  }
+
+  /* completion panel */
+  .completion{
+    width:100%;
+    min-height:300px;
+    border-radius:var(--radius);
+    border:1px solid var(--glow-soft-2);
+    background:var(--surface);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:12px;
+    padding:32px 24px;
+    box-shadow:0 0 0 1px rgba(0,0,0,.25), 0 24px 60px -28px rgba(0,0,0,.7);
+  }
+  .completion svg{ color:var(--glow); opacity:.85; margin-bottom:4px; }
+  .completion h2{
+    font-family:var(--mono);
+    font-size:14px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    margin:0;
+    color:var(--text);
+  }
+  .completion p{
+    font-family:var(--sans);
+    font-size:14px;
+    color:var(--text-dim);
+    margin:0;
+    max-width:30ch;
+  }
+
+  /* actions + controls */
+  .actions{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-top:16px;
+    position:relative;
+    z-index:1;
+    min-height:44px;
+  }
+  .controls{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-top:10px;
+    flex-wrap:wrap;
+    position:relative;
+    z-index:1;
+  }
+
+  .btn{
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:11px 18px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--text-dim);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .btn:hover{ border-color:var(--glow-soft-2); color:var(--text); }
+  .btn:focus-visible, .card:focus-visible, .chip:focus-visible{
+    outline:2px solid var(--glow);
+    outline-offset:2px;
+  }
+  .btn.primary{ background:var(--glow); color:#08231A; border-color:var(--glow); font-weight:600; }
+  .btn.primary:hover{ filter:brightness(1.08); }
+  .btn.warn{ border-color:rgba(242,183,5,.5); color:var(--amber); }
+  .btn.warn:hover{ background:var(--amber-soft); }
+  .btn.ghost{ opacity:.7; }
+  .btn.wide{ flex:1; max-width:220px; }
+
+  footer{
+    text-align:center;
+    margin-top:14px;
+    font-family:var(--mono);
+    font-size:9.5px;
+    letter-spacing:.05em;
+    color:var(--text-faint);
+    position:relative;
+    z-index:1;
+  }
+  @media (max-width:380px){ .kbd-hint{ display:none; } }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="9" fill="currentColor"/>
+          <g fill="currentColor">
+            <path d="M50 50 L50 8 Q68 10 63 28 Z"/>
+            <path d="M50 50 L50 8 Q68 10 63 28 Z" transform="rotate(120 50 50)"/>
+            <path d="M50 50 L50 8 Q68 10 63 28 Z" transform="rotate(240 50 50)"/>
+          </g>
+        </svg>
+        <div class="brand-text">
+          <div class="brand-title">Radiopharmacy</div>
+          <div class="brand-sub">Exam flashcards · PCH</div>
+        </div>
+      </div>
+      <div class="counter" id="counter">— left</div>
+    </header>
+
+    <nav class="chips" id="chips" aria-label="Filter by topic"></nav>
+
+    <div class="dosimeter">
+      <div class="dosimeter-label">
+        <span>Session dosimeter</span>
+        <span id="dosimeterText">0 / 0 mastered</span>
+      </div>
+      <div class="dosimeter-track"><div class="dosimeter-fill" id="dosimeterFill"></div></div>
+    </div>
+
+    <main class="stage">
+      <div class="card" id="card" role="button" tabindex="0" aria-label="Flashcard, tap or press space to flip">
+        <div class="card-inner" id="cardInner">
+          <div class="face front">
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+            <svg class="blip" width="14" height="14" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="9" fill="currentColor"/>
+              <g fill="currentColor">
+                <path d="M50 50 L50 8 Q68 10 63 28 Z"/>
+                <path d="M50 50 L50 8 Q68 10 63 28 Z" transform="rotate(120 50 50)"/>
+                <path d="M50 50 L50 8 Q68 10 63 28 Z" transform="rotate(240 50 50)"/>
+              </g>
+            </svg>
+            <span class="eyebrow" id="frontEyebrow">Category</span>
+            <p class="prompt" id="questionText">Loading…</p>
+            <span class="hint">Tap card · or press space</span>
+          </div>
+          <div class="face back">
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+            <span class="scanline"></span>
+            <span class="eyebrow">Answer</span>
+            <p class="prompt" id="answerText"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="completion" id="completion" hidden>
+        <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="9" fill="currentColor"/>
+          <g fill="currentColor">
+            <path d="M50 50 L50 8 Q68 10 63 28 Z"/>
+            <path d="M50 50 L50 8 Q68 10 63 28 Z" transform="rotate(120 50 50)"/>
+            <path d="M50 50 L50 8 Q68 10 63 28 Z" transform="rotate(240 50 50)"/>
+          </g>
+        </svg>
+        <h2>Deck cleared</h2>
+        <p id="completionText">All cards mastered for this topic.</p>
+        <div class="controls" style="margin-top:6px;">
+          <button class="btn primary wide" id="restartFromComplete">Restart this deck</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="actions" id="actions" hidden>
+      <button class="btn warn wide" id="needsReviewBtn">Needs review</button>
+      <button class="btn primary wide" id="gotItBtn">Got it</button>
+    </div>
+
+    <div class="controls" id="revealRow">
+      <button class="btn primary wide" id="revealBtn">Reveal answer</button>
+    </div>
+
+    <div class="controls">
+      <button class="btn ghost" id="shuffleBtn">Shuffle remaining</button>
+      <button class="btn ghost" id="restartBtn">Restart deck</button>
+    </div>
+
+    <footer class="kbd-hint">Space flip · ←/→ review / got it · S shuffle · R restart</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  var CATS = [
+    {id:'fund', label:'Fundamentals'},
+    {id:'part', label:'Particles & Radiation'},
+    {id:'prop', label:'Ideal Properties'},
+    {id:'app',  label:'Applications'},
+    {id:'bio',  label:'Biological Effects'},
+    {id:'unit', label:'Units'},
+    {id:'rp',   label:'Radioprotectants'},
+    {id:'safe', label:'Safety & Detection'},
+    {id:'imp',  label:'Importance & Limitations'},
+    {id:'qc',   label:'Quality Control'}
+  ];
+  var CAT_LABEL = {};
+  CATS.forEach(function(c){ CAT_LABEL[c.id] = c.label; });
+
+  var CARDS = [
+    // Fundamentals
+    {cat:'fund', q:'What is radiopharmaceutical chemistry?', a:'The ability to compound radiopharmaceutical drugs that have radioactive properties, for biological uses.'},
+    {cat:'fund', q:'What are the two main uses of radiopharmaceuticals?', a:'Therapeutic use and diagnostics.'},
+    {cat:'fund', q:'What is a barium meal used for?', a:'A liquid used to monitor the movement of food contents in the GIT. It labels the internal wall of the GIT, labels part of the GIT, and helps identify the pain area.'},
+    {cat:'fund', q:'Besides GIT imaging, which group of patients do radiopharmaceuticals help, per the notes?', a:'Sickle cell patients.'},
+    {cat:'fund', q:'Radiopharmacy is a combination of which fields?', a:'Nuclear chemistry, radiochemistry, biochemistry, imaging (molecular), medicinal chemistry, pharmaceutical chemistry, and pharmacology (therapeutic effects).'},
+    {cat:'fund', q:'Who is credited with the origin and historical development of radiopharmacy?', a:'George Hevesy, through to Marie Curie, up to the modern era.'},
+    {cat:'fund', q:'What do radiopharmaceuticals consist of?', a:'Radionuclides (radioactive components) and carrier molecules.'},
+    {cat:'fund', q:'Give four examples of nuclides used in radiopharmacy.', a:'Technetium-99 (Tc-99m), Lutetium-177, Uranium, and Radon.'},
+    {cat:'fund', q:'Why do radionuclides tend to disintegrate?', a:'Because of the natural instability of their nuclei.'},
+
+    // Particles & Radiation
+    {cat:'part', q:'What are the three main types of radioactive particles?', a:'Alpha particles, beta particles, and gamma rays.'},
+    {cat:'part', q:'What is the ionization power of alpha particles?', a:'High ionization power.'},
+    {cat:'part', q:'What can stop alpha particles?', a:'Paper or skin.'},
+    {cat:'part', q:'How is ionization defined?', a:'The ability to form ions.'},
+    {cat:'part', q:'Which electrode are alpha particles deflected toward?', a:'The cathode (negative electrode).'},
+    {cat:'part', q:'What charge do alpha particles carry?', a:'A positive charge.'},
+    {cat:'part', q:'What are the two types of beta particles?', a:'Positron (beta-plus) and negatron (beta-minus).'},
+    {cat:'part', q:'Can beta particles cause ionization?', a:'Yes, they can undergo ionization.'},
+    {cat:'part', q:'What deflects beta particles?', a:'An electromagnetic field.'},
+    {cat:'part', q:'How fast do beta particles travel?', a:'At very high speed.'},
+    {cat:'part', q:'What material stops beta particles?', a:'They cannot be stopped by paper — only aluminium materials can stop them.'},
+    {cat:'part', q:'Give two examples of beta-emitting radionuclides.', a:'Iodine-131 and Carbon-14.'},
+    {cat:'part', q:'Overall, what charge do beta particles carry, despite having positron and negatron forms?', a:'A negative charge.'},
+    {cat:'part', q:'Are gamma rays particulate matter or electromagnetic in nature?', a:'Electromagnetic — not particulate matter.'},
+    {cat:'part', q:'Where do gamma rays originate from?', a:'The nuclei of an atom (radioactive materials).'},
+    {cat:'part', q:'Why are gamma rays considered more dangerous than alpha or beta radiation?', a:'They have high energy and high speed and travel undeflected, making them more dangerous.'},
+    {cat:'part', q:'What material can stop gamma rays?', a:'Lead materials (very thick).'},
+    {cat:'part', q:'What is the penetration power of gamma rays?', a:'High penetration power.'},
+    {cat:'part', q:'What is the ionization ability of gamma rays?', a:'Low ionization ability.'},
+    {cat:'part', q:'How can gamma rays be shielded?', a:'By control materials.'},
+    {cat:'part', q:'Why is Technetium-99 always written with the "m"?', a:'Because of its metastability (Tc-99m).'},
+    {cat:'part', q:'What are positrons?', a:'Positively charged electrons emitted during positron decay.'},
+    {cat:'part', q:'Which imaging technique relies on positrons?', a:'PET — Positron Emission Tomography.'},
+    {cat:'part', q:'Give an example of a positron-emitting radionuclide.', a:'Fluorine-18.'},
+    {cat:'part', q:'Why do positrons carry a positive charge if they are electrons?', a:'Because of their source — they are emitted during positron decay.'},
+    {cat:'part', q:'What are neutrons?', a:'Neutral subatomic particles.'},
+    {cat:'part', q:'What are neutrons used for?', a:'Nuclear reactions and neutron activation studies.'},
+    {cat:'part', q:'What is the penetrating power of neutrons?', a:'High penetrating power.'},
+    {cat:'part', q:'How are neutrons produced in nuclear reactors?', a:'Radioactive materials are bombarded there and release particles, including neutrons.'},
+    {cat:'part', q:'Where do cosmic rays originate from?', a:'The sun.'},
+    {cat:'part', q:'Among alpha, beta, and gamma radiation, which is fastest and travels undeflected?', a:'Gamma rays.'},
+
+    // Ideal Properties
+    {cat:'prop', q:'Besides chemical stability, name two other general properties relevant to an ideal radiopharmaceutical.', a:'Particle size and bioavailability.'},
+    {cat:'prop', q:'Should an ideal radiopharmaceutical be chemically stable?', a:'Yes — it must be chemically stable.'},
+    {cat:'prop', q:'What kind of organ localization should an ideal radiopharmaceutical show?', a:'It must exhibit selective organ localization.'},
+    {cat:'prop', q:'What kind of half-life should an ideal radiopharmaceutical have?', a:'A short half-life.'},
+    {cat:'prop', q:'How much radiation dose should an ideal radiopharmaceutical produce?', a:'It must produce a minimum radiation dose.'},
+    {cat:'prop', q:'Should an ideal radiopharmaceutical be toxic?', a:'No — it must be non-toxic.'},
+    {cat:'prop', q:'How easy should an ideal radiopharmaceutical be to prepare?', a:'It mus
