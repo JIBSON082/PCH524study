@@ -1,167 +1,838 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Radiopharmacy Exam Prep</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .flip-card {
-            background-color: transparent;
-            perspective: 1000px;
-            height: 400px;
-        }
-        .flip-card-inner {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            text-align: center;
-            transition: transform 0.6s;
-            transform-style: preserve-3d;
-            cursor: pointer;
-        }
-        .flip-card.flipped .flip-card-inner {
-            transform: rotateY(180deg);
-        }
-        .flip-card-front, .flip-card-back {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            -webkit-backface-visibility: hidden;
-            backface-visibility: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem;
-            border-radius: 1rem;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-        }
-        .flip-card-front {
-            background-color: #ffffff;
-            color: #1e293b;
-            border: 2px solid #3b82f6;
-        }
-        .flip-card-back {
-            background-color: #3b82f6;
-            color: white;
-            transform: rotateY(180deg);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radiopharmacy — Review Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1210;
+    --bg-2:#101613;
+    --surface:#161f1a;
+    --surface-2:#1c2620;
+    --line:#28352c;
+    --line-soft:#1e2820;
+    --text:#eceee6;
+    --muted:#8a9a8f;
+    --muted-2:#5f6f65;
+    --accent:#c9de53;
+    --accent-dim:#8fa23a;
+    --accent-ink:#12180d;
+    --cyan:#49c2d8;
+    --warn:#e08a5b;
+    --margin-red:#6e3630;
+    --radius:3px;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+    --sans:'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  /* notebook-page atmosphere: faint ruled lines + red margin, referencing the source notes */
+  body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 35px,
+        var(--line-soft) 35px,
+        var(--line-soft) 36px
+      );
+    opacity:.5;
+  }
+  body::after{
+    content:'';
+    position:fixed;
+    top:0; bottom:0;
+    left:clamp(18px, 6vw, 64px);
+    width:1px;
+    background:var(--margin-red);
+    opacity:.35;
+    z-index:0;
+  }
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:760px;
+    margin:0 auto;
+    padding:28px 20px 60px;
+  }
+
+  /* header */
+  header{
+    margin-bottom:22px;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 0 0 rgba(201,222,83,.5);
+    animation:pulse 2.4s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(201,222,83,.45);}
+    70%{box-shadow:0 0 0 7px rgba(201,222,83,0);}
+    100%{box-shadow:0 0 0 0 rgba(201,222,83,0);}
+  }
+  h1{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:clamp(1.7rem,6vw,2.4rem);
+    letter-spacing:-.01em;
+    margin:6px 0 4px;
+  }
+  .sub{
+    color:var(--muted);
+    font-size:.92rem;
+    max-width:46ch;
+  }
+
+  /* stats readout */
+  .readout{
+    display:flex;
+    gap:18px;
+    margin-top:16px;
+    flex-wrap:wrap;
+  }
+  .readout .item{
+    font-family:var(--mono);
+  }
+  .readout .item .num{
+    font-size:1.15rem;
+    font-weight:600;
+    color:var(--text);
+  }
+  .readout .item .lbl{
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted-2);
+  }
+
+  /* category tiles (periodic-table style) */
+  .tiles{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:18px 0 6px;
+    scrollbar-width:none;
+  }
+  .tiles::-webkit-scrollbar{display:none;}
+  .tile{
+    flex:0 0 auto;
+    width:62px;
+    height:62px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    cursor:pointer;
+    font-family:var(--mono);
+    color:var(--text);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:5px 6px;
+    position:relative;
+    transition:border-color .15s, background .15s;
+    text-align:left;
+  }
+  .tile:hover{border-color:var(--accent-dim);}
+  .tile .n{font-size:9px;color:var(--muted-2);}
+  .tile .sym{font-size:16px;font-weight:700;line-height:1;}
+  .tile .cnt{font-size:9px;color:var(--muted);}
+  .tile.active{
+    border-color:var(--accent);
+    background:var(--surface-2);
+    box-shadow:0 0 0 1px var(--accent) inset;
+  }
+  .tile.active .sym{color:var(--accent);}
+  .tile.all{width:52px;}
+
+  /* toolbar */
+  .toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin:4px 0 18px;
+    flex-wrap:wrap;
+  }
+  .switch-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    cursor:pointer;
+    user-select:none;
+  }
+  .switch{
+    width:32px;height:18px;
+    border-radius:10px;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    position:relative;
+    transition:background .15s;
+  }
+  .switch::after{
+    content:'';
+    position:absolute;
+    top:2px; left:2px;
+    width:12px; height:12px;
+    border-radius:50%;
+    background:var(--muted);
+    transition:transform .15s, background .15s;
+  }
+  .switch.on{background:rgba(201,222,83,.15); border-color:var(--accent-dim);}
+  .switch.on::after{transform:translateX(14px); background:var(--accent);}
+
+  .iconbtn{
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    padding:7px 11px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    transition:border-color .15s, color .15s;
+  }
+  .iconbtn:hover{border-color:var(--cyan); color:var(--cyan);}
+
+  /* dose meter / progress */
+  .dosemeter{margin-bottom:16px;}
+  .dosemeter .bar{
+    position:relative;
+    height:6px;
+    background:var(--surface-2);
+    border-radius:3px;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .dosemeter .fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--accent-dim), var(--accent));
+    width:0%;
+    transition:width .3s ease;
+  }
+  .dosemeter .ticks{
+    display:flex;
+    justify-content:space-between;
+    margin-top:4px;
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--muted-2);
+  }
+
+  /* card stage */
+  .stage{
+    perspective:1600px;
+  }
+  .card{
+    position:relative;
+    min-height:clamp(260px, 42vh, 380px);
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:26px 24px 22px;
+    display:flex;
+    flex-direction:column;
+    cursor:pointer;
+    transition:transform .12s ease, border-color .15s;
+  }
+  .card:active{transform:scale(.995);}
+  .card::before,
+  .card::after{
+    content:'';
+    position:absolute;
+    width:14px;height:14px;
+    border-color:var(--line-soft);
+    opacity:.9;
+  }
+  .card::before{top:8px; left:8px; border-top:1px solid; border-left:1px solid;}
+  .card::after{bottom:8px; right:8px; border-bottom:1px solid; border-right:1px solid;}
+
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:16px;
+  }
+  .card-top .tag{
+    color:var(--accent-dim);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .card-top .tag .act{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--accent);
+  }
+  .card-top .side.answer-mode{color:var(--cyan);}
+
+  .card-body{
+    flex:1;
+    display:flex;
+    align-items:center;
+  }
+  .card-body p{
+    font-size:clamp(1.05rem, 3.2vw, 1.35rem);
+    line-height:1.45;
+    margin:0;
+    font-weight:500;
+  }
+  .card.is-answer .card-body p{
+    font-family:var(--sans);
+    font-weight:400;
+    font-size:clamp(.98rem, 2.8vw, 1.15rem);
+    color:#dfe4da;
+  }
+
+  .card-hint{
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--muted-2);
+    text-align:center;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-top:14px;
+  }
+
+  .card.flip-mid{ transform: rotateY(6deg) scale(.97); }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    margin-top:16px;
+  }
+  .actions button{
+    flex:1;
+    padding:12px 10px;
+    border-radius:var(--radius);
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    cursor:pointer;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--text);
+    transition:transform .1s, border-color .15s, background .15s;
+  }
+  .actions button:active{transform:scale(.97);}
+  .actions .review{color:var(--warn); border-color:rgba(224,138,91,.35);}
+  .actions .review:hover{background:rgba(224,138,91,.08);}
+  .actions .got{color:var(--accent-ink); background:var(--accent); border-color:var(--accent); font-weight:600;}
+  .actions .got:hover{background:#d7ea6c;}
+  .actions[hidden]{display:none;}
+
+  /* nav */
+  .nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:16px;
+  }
+  .nav button{
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--text);
+    width:42px;height:42px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    font-family:var(--mono);
+    font-size:16px;
+    transition:border-color .15s;
+  }
+  .nav button:hover{border-color:var(--accent-dim);}
+  .nav button:disabled{opacity:.3; cursor:default;}
+  .nav .pos{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:.05em;
+  }
+  .nav .mid{
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+
+  footer{
+    margin-top:30px;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:10.5px;
+    color:var(--muted-2);
+    letter-spacing:.06em;
+  }
+  footer button{
+    background:none;
+    border:none;
+    color:var(--muted-2);
+    text-decoration:underline;
+    cursor:pointer;
+    font-family:var(--mono);
+    font-size:10.5px;
+  }
+  footer button:hover{color:var(--warn);}
+
+  .empty{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--muted);
+    font-family:var(--mono);
+    font-size:.9rem;
+  }
+
+  kbd{
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:1px 5px;
+    font-family:var(--mono);
+  }
+
+  @media (max-width:480px){
+    .readout{gap:14px;}
+    .actions{flex-direction:row;}
+    .toolbar{gap:10px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
 </head>
-<body class="bg-slate-50 min-h-screen flex flex-col items-center py-10 px-4">
+<body>
+<div class="wrap">
 
-    <div class="max-w-2xl w-full">
-        <header class="text-center mb-8">
-            <h1 class="text-3xl font-bold text-slate-800 mb-2">Radiopharmacy Theory Prep</h1>
-            <p class="text-slate-600">Flashcards based on lecture notes</p>
-            <div class="mt-4 flex justify-center gap-4">
-                <span id="progress" class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">Card 1 of 25</span>
-            </div>
-        </header>
+  <header>
+    <div class="eyebrow"><span class="dot"></span> PCH · Nuclear Pharmacy</div>
+    <h1>Radiopharmacy</h1>
+    <div class="sub">Exam review deck — flip each card, mark what you know, and let the deck do the repetition for you.</div>
 
-        <div id="flashcard" class="flip-card w-full mb-8" onclick="toggleFlip()">
-            <div class="flip-card-inner" id="cardInner">
-                <div class="flip-card-front">
-                    <p id="questionText" class="text-xl md:text-2xl font-semibold leading-relaxed"></p>
-                </div>
-                <div class="flip-card-back overflow-y-auto">
-                    <p id="answerText" class="text-lg md:text-xl leading-relaxed"></p>
-                </div>
-            </div>
-        </div>
-
-        <div class="flex justify-between items-center gap-4">
-            <button onclick="prevCard()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-6 rounded-lg transition-colors">
-                Previous
-            </button>
-            <button onclick="toggleFlip()" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition-colors">
-                Flip
-            </button>
-            <button onclick="nextCard()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-6 rounded-lg transition-colors">
-                Next
-            </button>
-        </div>
-
-        <div class="mt-10 p-6 bg-white rounded-xl shadow-sm border border-slate-200">
-            <h2 class="font-bold text-slate-800 mb-2">Instructions:</h2>
-            <ul class="text-sm text-slate-600 list-disc list-inside space-y-1">
-                <li>Click the card or the "Flip" button to reveal the answer.</li>
-                <li>Use "Next" and "Previous" to navigate through all 25 study questions.</li>
-                <li>Focus on the specific examples (isotopes) and units (Bq, Ci, Gy, Sv).</li>
-            </ul>
-        </div>
+    <div class="readout">
+      <div class="item"><div class="num" id="statTotal">0</div><div class="lbl">In deck</div></div>
+      <div class="item"><div class="num" id="statMastered">0</div><div class="lbl">Mastered</div></div>
+      <div class="item"><div class="num" id="statReview">0</div><div class="lbl">To review</div></div>
     </div>
+  </header>
 
-    <script>
-        const cards = [
-            { q: "Define Radiopharmaceutical Chemistry.", a: "The ability to compound radiopharmaceutical drugs which have radioactive properties for biological uses." },
-            { q: "What are the two primary biological uses of radiopharmaceuticals?", a: "1. Therapeutic use\n2. Diagnostics" },
-            { q: "What is a Barium meal and what is its clinical use?", a: "A liquid used to monitor the movement of food contents in the Gastrointestinal Tract (GIT). It labels the internal walls of the GIT to identify problem areas." },
-            { q: "Radiopharmacy is a combination of which scientific fields?", a: "Nuclear chemistry, Radiochemistry (MRI), Biochemistry, Molecular Imaging, Medicinal chemistry, Pharmaceutical chemistry, and Pharmacology (therapeutic effects)." },
-            { q: "What are the two main components of a radiopharmaceutical?", a: "1. Radionuclides (radioactive components)\n2. Carrier molecules" },
-            { q: "List examples of radionuclides available for medicinal use mentioned in the notes.", a: "Technetium-99m, Lutetium-177, Uranium, and Radon." },
-            { q: "Describe the characteristics of Alpha particles.", a: "High ionization power, positively charged (+ve), deflected to the cathode, and can be stopped by paper or skin." },
-            { q: "Describe the characteristics of Beta particles.", a: "Types include positrons (+) and negatrons (-). They undergo ionization, move at high speed, are deflected by electromagnetic fields, and are stopped by aluminum (not paper)." },
-            { q: "Give two examples of Beta-emitting isotopes.", a: "Iodine-131 and Carbon-14." },
-            { q: "What are the key characteristics of Gamma rays?", a: "Electromagnetic material originating from the nucleus. They are the fastest, have high energy, move undeflected, have high penetration power, and low ionization ability." },
-            { q: "What materials are required to shield/stop Gamma rays?", a: "Thick lead materials or concrete." },
-            { q: "What are Positrons and what is their primary diagnostic use?", a: "Positively charged electrons emitted during positron decay. They are used in PET (Positron Emission Tomography)." },
-            { q: "List 5 properties of an ideal radiopharmaceutical.", a: "1. Chemically stable\n2. Selective organ localization\n3. Short half-life\n4. Minimum radiation dose\n5. Non-toxic (also: easily prepared, rapidly eliminated)." },
-            { q: "Name a radiopharmaceutical used specifically for hyperthyroidism and thyroid cancer.", a: "Iodine-131" },
-            { q: "Which isotope is used for neuroendocrine tumors?", a: "Lutetium-177" },
-            { q: "Which isotope is used for bone metastasis?", a: "Radium-223" },
-            { q: "How does radiation interact with living tissues to cause damage?", a: "It causes ionization which leads to cellular damage, specifically damaging the DNA and cell membrane (leading to cell death or mutation)." },
-            { q: "What is the difference between Somatic and Genetic biohazard effects?", a: "Somatic effects affect tissues/organs of the individual (e.g., burns, cataracts, cancer). Genetic effects involve gene mutations and congenital abnormalities passed to offspring." },
-            { q: "Define the following units: Becquerel (Bq) and Curie (Ci).", a: "Bq: Disintegrations per second (SI unit).\nCi: Old unit of radioactivity measurement." },
-            { q: "Define the units Gray (Gy) and Sievert (Sv).", a: "Gray (Gy): Measures the absorbed radiation dose.\nSievert (Sv): Measures the biological effect of radiation." },
-            { q: "What are radioprotectants and how do they work?", a: "Substances that protect biological tissues from harmful ionization. They scavenge free radicals, prevent DNA damage, and enhance tissue repair (e.g., Amifostine, Vitamin C/E, Glutathione)." },
-            { q: "What are the three fundamental safety precautions for radiation?", a: "1. Time (reduced exposure)\n2. Distance (farther is safer)\n3. Shielding (lead, concrete, tungsten)." },
-            { q: "Name three radiation detection instruments.", a: "1. Geiger-Muller counter (Beta and Gamma)\n2. Scintillation counter (Nuclear medicine)\n3. Dosimeter / Film badge (Personal monitoring)." },
-            { q: "What is the difference between Functional and Anatomical imaging?", a: "Functional imaging (Radiopharmaceuticals) provides physiological information about how organs work, whereas anatomical imaging focuses on structure." },
-            { q: "What are the main limitations of radiopharmaceuticals?", a: "Radiation hazards, high cost (often imported in Nigeria), short half-life, need for specialized facilities, and strict regulatory controls." }
-        ];
+  <div class="tiles" id="tiles"></div>
 
-        let currentIndex = 0;
-        const cardContainer = document.getElementById('flashcard');
-        const questionEl = document.getElementById('questionText');
-        const answerEl = document.getElementById('answerText');
-        const progressEl = document.getElementById('progress');
+  <div class="toolbar">
+    <div class="switch-row" id="unmasteredToggle">
+      <div class="switch" id="switchEl"></div>
+      Review-only mode
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="iconbtn" id="shuffleBtn">⤨ Shuffle</button>
+      <button class="iconbtn" id="resetBtn">Reset</button>
+    </div>
+  </div>
 
-        function updateCard() {
-            cardContainer.classList.remove('flipped');
-            setTimeout(() => {
-                questionEl.innerText = cards[currentIndex].q;
-                answerEl.innerText = cards[currentIndex].a;
-                progressEl.innerText = `Card ${currentIndex + 1} of ${cards.length}`;
-            }, 150);
-        }
+  <div class="dosemeter">
+    <div class="bar"><div class="fill" id="doseFill"></div></div>
+    <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+  </div>
 
-        function toggleFlip() {
-            cardContainer.classList.toggle('flipped');
-        }
+  <div class="stage">
+    <div class="card" id="card" tabindex="0">
+      <div class="card-top">
+        <div class="tag" id="cardTag"><span class="act"></span><span id="cardTagText">FN · 01</span></div>
+        <div class="side" id="cardSide">QUESTION</div>
+      </div>
+      <div class="card-body"><p id="cardText">Loading deck…</p></div>
+      <div class="card-hint" id="cardHint">Tap the card, or press space, to reveal the answer</div>
+      <div class="actions" id="actions" hidden>
+        <button class="review" id="reviewBtn">↺ Review again</button>
+        <button class="got" id="gotBtn">✓ Got it</button>
+      </div>
+    </div>
+  </div>
 
-        function nextCard() {
-            currentIndex = (currentIndex + 1) % cards.length;
-            updateCard();
-        }
+  <div class="nav">
+    <button id="prevBtn" aria-label="Previous card">←</button>
+    <div class="mid">
+      <div class="pos" id="posText">01 / 63</div>
+    </div>
+    <button id="nextBtn" aria-label="Next card">→</button>
+  </div>
 
-        function prevCard() {
-            currentIndex = (currentIndex - 1 + cards.length) % cards.length;
-            updateCard();
-        }
+  <footer>
+    <span id="kbdHint">space flip · ← → navigate · g got it · r review · s shuffle</span><br>
+    <button id="resetLink">clear saved progress</button>
+  </footer>
 
-        // Initialize first card
-        updateCard();
+</div>
 
-        // Keyboard navigation
-        document.addEventListener('keydown', (e) => {
-            if (e.key === ' ' || e.key === 'Enter') toggleFlip();
-            if (e.key === 'ArrowRight') nextCard();
-            if (e.key === 'ArrowLeft') prevCard();
-        });
-    </script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- category metadata (ordered to mirror the notebook's own sequence) ---------- */
+  var CATS = [
+    { code:'FN', num:'01', sym:'Fn', name:'Fundamentals' },
+    { code:'PR', num:'02', sym:'Pr', name:'Particles & Radiation' },
+    { code:'RP', num:'03', sym:'Rp', name:'Radiopharmaceuticals' },
+    { code:'BE', num:'04', sym:'Be', name:'Biological Effects' },
+    { code:'US', num:'05', sym:'Us', name:'Units & Safety' },
+    { code:'QC', num:'06', sym:'Qc', name:'Quality Control' }
+  ];
+
+  /* ---------- deck data, drawn directly from the notes ---------- */
+  var CARDS = [
+    {c:'FN', q:'What is radiopharmaceutical chemistry?', a:'The ability to compound radiopharmaceutical drugs which have radioactive properties, for biological uses.'},
+    {c:'FN', q:'What are the two broad uses of radiopharmaceuticals?', a:'Therapeutic use and diagnostic use.'},
+    {c:'FN', q:'What is a barium meal used for?', a:'A liquid used to monitor the movement of food contents in the GIT. It labels the internal wall of the GIT, labels part of the GIT, and identifies the pain area. It also helps sickle cell patients.'},
+    {c:'FN', q:'Radiopharmacy is a combination of which fields of study?', a:'Nuclear chemistry, radiochemistry, biochemistry, molecular imaging, medicinal chemistry, pharmaceutical chemistry, and pharmacology (therapeutic effects).'},
+    {c:'FN', q:'What do radiopharmaceuticals consist of?', a:'Radionuclei (radioactive components) and carrier molecules.'},
+    {c:'FN', q:'Give four examples of nuclei available for radiopharmaceutical use.', a:'Technetium-99m, Lutetium-177, Uranium, and Radon.'},
+    {c:'FN', q:'Why do the radionuclides used in radiopharmaceuticals tend to disintegrate?', a:'Because of the natural instability of their nuclei.'},
+    {c:'FN', q:'Who are credited with the origin and historical development of radiopharmacy?', a:'The development runs from George Hevesy to Marie Curie, through to the modern era.'},
+
+    {c:'PR', q:'What three topics does the study of radionuclides cover?', a:'Radionuclides, radioactivity, and half-life.'},
+    {c:'PR', q:'What are the three main types of radioactive particles?', a:'Alpha particles, beta particles, and gamma rays.'},
+    {c:'PR', q:'What is ionization?', a:'The ability to form ions.'},
+    {c:'PR', q:'What is the ionization power of alpha particles, and how are they stopped?', a:'They have high ionization power, and can be stopped by paper or skin.'},
+    {c:'PR', q:'How are alpha particles deflected, and what charge do they carry?', a:'They are deflected to the cathode (the negative electrode), because they are positively charged.'},
+    {c:'PR', q:'What are the two types of beta particles?', a:'Positron (β⁺) and negatron (β⁻).'},
+    {c:'PR', q:'Can beta particles be stopped by paper?', a:'No — they cannot be stopped by paper; they can only be stopped by aluminium materials.'},
+    {c:'PR', q:'How do beta particles behave in an electromagnetic field, and how fast do they move?', a:'They are deflected by an electromagnetic field and move at very high speed. They can also undergo ionization.'},
+    {c:'PR', q:'Give two examples of radionuclides that emit beta particles.', a:'Iodine-131 and Carbon-14.'},
+    {c:'PR', q:'Is a gamma ray particulate matter or electromagnetic radiation?', a:'Electromagnetic radiation — not particulate matter.'},
+    {c:'PR', q:'Where do gamma rays originate from?', a:'The nuclei of an atom, i.e. radioactive materials.'},
+    {c:'PR', q:'Why are gamma rays considered more dangerous than alpha and beta radiation?', a:'They have high energy and high speed and move undeflected, which makes them more dangerous.'},
+    {c:'PR', q:'What can stop gamma rays, and what is their ionization ability?', a:'They can only be stopped by very thick lead materials. They have high penetration power but low ionization ability.'},
+    {c:'PR', q:'Can gamma rays be shielded against?', a:'Yes — they can be shielded or protected against using control materials.'},
+    {c:'PR', q:'Among alpha, beta, and gamma radiation, which is fastest?', a:'Gamma rays (followed by beta, then alpha).'},
+    {c:'PR', q:'Which radionuclide is described as being metastable ("always so")?', a:'Technetium-99m.'},
+    {c:'PR', q:'What are positrons?', a:'Positively charged electrons emitted during positron decay.'},
+    {c:'PR', q:'What are positrons used for, and give an example radionuclide.', a:'They are used in PET (Positron Emission Tomography); an example is Fluorine-18.'},
+    {c:'PR', q:'Why are positrons positively charged if they are a type of electron?', a:'Because of their source — they arise from positron decay.'},
+    {c:'PR', q:'Despite positrons and negatrons both existing, what overall charge do beta particles carry?', a:'Beta particles are negatively charged.'},
+    {c:'PR', q:'What are neutrons, and what are they used for?', a:'Neutral subatomic particles used in nuclear reactions and neutron activation studies. They have high penetrating power.'},
+    {c:'PR', q:'How are neutrons released in a nuclear reactor?', a:'Radioactive materials are bombarded, which releases particles (neutrons).'},
+    {c:'PR', q:'Where do cosmic rays originate from?', a:'The sun.'},
+
+    {c:'RP', q:'Name at least four properties an ideal radiopharmaceutical must have.', a:'It must be chemically stable, exhibit selective organ localization, have a short half-life, produce minimum radiation dose, be non-toxic, be easily prepared, and be rapidly eliminated from the body immediately after use.'},
+    {c:'RP', q:'Besides stability and localization, what two other physical properties matter for an ideal radiopharmaceutical?', a:'Particle size and bioavailability.'},
+    {c:'RP', q:'What are the diagnostic applications of radiopharmaceuticals?', a:'Imaging and organ function studies such as SPECT, PET, and scintigraphy — including thyroid imaging, bone scans, cardiac perfusion studies, and renal function assessment.'},
+    {c:'RP', q:'What is the general therapeutic application of radiopharmaceuticals?', a:'They are used in the treatment of diseases.'},
+    {c:'RP', q:'Which radionuclide is used for hyperthyroidism and thyroid cancer?', a:'Iodine-131.'},
+    {c:'RP', q:'Which radionuclide is used for neuroendocrine tumors?', a:'Lutetium-177.'},
+    {c:'RP', q:'Which radionuclide is used for bone metastasis?', a:'Radium-223.'},
+    {c:'RP', q:'Name three medicinal importances of radiopharmaceuticals.', a:'Early disease diagnosis (cancer, cardiovascular disease, neurological disorders); functional imaging (physiological rather than anatomical information); and cancer therapy (targeted radiation that destroys malignant cells with minimal effect on benign tissue).'},
+    {c:'RP', q:'Besides diagnosis and cancer therapy, what other medicinal importance is listed?', a:'Personalised medicine, and research applications.'},
+    {c:'RP', q:'What research applications do radiopharmaceuticals have?', a:'Drug metabolism studies (ADME of drugs), receptor binding studies, and molecular biology.'},
+
+    {c:'BE', q:'How do radiopharmaceuticals interact with living tissue?', a:'They interact with living tissues causing ionization and cellular damage.'},
+    {c:'BE', q:'What is the mechanism of biological damage from radiation?', a:'Radiation damages the DNA and damages the cell membrane, which leads to cell death; the DNA damage can also cause mutation.'},
+    {c:'BE', q:'What is meant by "biohazard" in the context of radiation?', a:'The biological effects of radiation on normal living cells.'},
+    {c:'BE', q:'What are somatic effects, and give examples.', a:'Effects that affect the tissues and organs. Examples: skin burns, cataracts, bone marrow suppression (which first causes anemia, then weakness and poor appetite), infertility, and cancer.'},
+    {c:'BE', q:'How is an organ formed, according to the notes on somatic effects?', a:'A group of cells with the same function forms a tissue, and a group of tissues with the same function forms an organ.'},
+    {c:'BE', q:'Are somatic cells involved in genetic makeup?', a:'No, somatic cells are not involved in genetic makeup.'},
+    {c:'BE', q:'What are genetic effects of radiation?', a:'Gene mutation and congenital abnormalities.'},
+    {c:'BE', q:'What causes acute radiation syndrome, and what are carcinogenic effects caused by?', a:'Acute radiation syndrome occurs due to high dose exposure. Carcinogenic effects occur due to long-term exposure to radioactive substances, increasing risk of leukemia, thyroid cancer, lung cancer, and all forms of cancer.'},
+
+    {c:'US', q:'What are the four units of radioactivity mentioned in the notes?', a:'Becquerel (Bq), Curie (Ci), Gray (Gy), and Sievert (Sv).'},
+    {c:'US', q:'What does 1 Becquerel represent?', a:'1 disintegration per second.'},
+    {c:'US', q:'What is the Curie (Ci)?', a:'The old unit of measurement for radioactivity.'},
+    {c:'US', q:'What does the Gray (Gy) measure?', a:'The absorbed radiation dose.'},
+    {c:'US', q:'What does the Sievert (Sv) measure?', a:'The biological effect of radiation.'},
+    {c:'US', q:'What are radioprotectants?', a:'Substances that protect biological tissues from the harmful effects of ionizing radiation.'},
+    {c:'US', q:'What is the mechanism of protective effect of radioprotectants?', a:'They scavenge free radicals, prevent DNA from being damaged, and enhance tissue repair.'},
+    {c:'US', q:'Name three examples of radioprotectants and what they do.', a:'Amifostine; Glutathione (a natural antioxidant that helps protect cells); Vitamin C (reduces antioxidant stress, contains sulphur); Vitamin E (protects membrane lipids); Selenium (functions as an antioxidant co-factor); Melatonin (provides cellular protection against radiation injury).'},
+    {c:'US', q:'What are the three key safety precautions for handling radiopharmaceutical compounds?', a:'Reduce the time of exposure to radiation; increase distance (the farther the distance, the safer); and use adequate shielding materials.'},
+    {c:'US', q:'Give examples of shielding materials used for radiation protection.', a:'Lead, concrete, tungsten, and paper.'},
+    {c:'US', q:'Name at least four laboratory safety measures for handling radioactive materials.', a:'Wear appropriate lab coat and gloves; wear a dosimeter; use lead shields; avoid inhalation or ingestion of radioactive materials; ensure proper labelling; maintain a contamination-free environment; ensure proper segregation of waste materials; use safe storage; and carry out regular monitoring.'},
+    {c:'US', q:'What does regular monitoring for radiation safety include?', a:'Environmental radiation survey, personal exposure monitoring, and surface contaminant checks.'},
+    {c:'US', q:'What does a dosimeter measure?', a:'The dose of radiation present on/in a particular person.'},
+    {c:'US', q:'What is a film badge?', a:'A personal radiation monitoring device.'},
+    {c:'US', q:'What does a Geiger-Müller counter detect?', a:'Beta and gamma ray radiation.'},
+    {c:'US', q:'Where is a scintillation counter used?', a:'It is used in nuclear medicine.'},
+    {c:'US', q:'List the four radiation detection instruments mentioned in the notes.', a:'Geiger-Müller counter, scintillation counter, dosimeter, and film badge.'},
+    {c:'US', q:'Name three advantages of radiopharmaceuticals.', a:'High sensitivity; early disease detection; non-invasive procedures; functional assessment of organs such as liver, kidney, and brain, and of electrolyte levels; and targeted specific therapy.'},
+    {c:'US', q:'Name three limitations of radiopharmaceuticals.', a:'Radiation hazard to normal cells; high cost (compounds must be imported into Nigeria as they are not currently produced locally); short half-life; need for specialized facilities to avoid contamination; and strict regulatory controls in nuclear medicine.'},
+
+    {c:'QC', q:'What does radioisotope quality control involve?', a:'Evaluation of radionuclides to confirm their identity, purity, activity, and safety before application in research, health, medicine, etc.'},
+    {c:'QC', q:'What is quality control of radiopharmaceuticals aimed at verifying?', a:'Radiation, determining the concentration (activity), detecting impurities and contaminants, and assuring radioactive safety.'},
+    {c:'QC', q:'Besides safety and purity, what else is quality control aimed at confirming?', a:'The stability of the radiopharmaceutical during storage and use.'}
+  ];
+
+  // assign stable ids and running per-category index
+  var catCounters = {};
+  CARDS.forEach(function(card, i){
+    card.id = 'c' + i;
+    catCounters[card.c] = (catCounters[card.c]||0)+1;
+    card.catIndex = catCounters[card.c];
+  });
+
+  /* ---------- state ---------- */
+  var STORAGE_KEY = 'radiopharmacy_deck_progress_v1';
+  var mastery = loadMastery();
+  var activeCat = 'ALL';
+  var reviewOnly = false;
+  var order = [];
+  var pos = 0;
+  var flipped = false;
+
+  function loadMastery(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  function saveMastery(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(mastery)); }catch(e){}
+  }
+
+  /* ---------- dom refs ---------- */
+  var tilesEl = document.getElementById('tiles');
+  var cardEl = document.getElementById('card');
+  var cardTagText = document.getElementById('cardTagText');
+  var cardSide = document.getElementById('cardSide');
+  var cardText = document.getElementById('cardText');
+  var cardHint = document.getElementById('cardHint');
+  var actionsEl = document.getElementById('actions');
+  var posText = document.getElementById('posText');
+  var doseFill = document.getElementById('doseFill');
+  var statTotal = document.getElementById('statTotal');
+  var statMastered = document.getElementById('statMastered');
+  var statReview = document.getElementById('statReview');
+  var switchEl = document.getElementById('switchEl');
+
+  /* ---------- build category tiles ---------- */
+  function buildTiles(){
+    tilesEl.innerHTML = '';
+    var allTile = makeTile({num:'', sym:'All', name:'All topics'}, 'ALL', CARDS.length);
+    allTile.classList.add('all');
+    tilesEl.appendChild(allTile);
+    CATS.forEach(function(cat){
+      var count = CARDS.filter(function(c){return c.c===cat.code;}).length;
+      tilesEl.appendChild(makeTile(cat, cat.code, count));
+    });
+  }
+  function makeTile(cat, code, count){
+    var el = document.createElement('button');
+    el.className = 'tile' + (activeCat===code ? ' active':'');
+    el.setAttribute('aria-label', cat.name);
+    el.title = cat.name;
+    el.innerHTML =
+      '<span class="n">'+(cat.num||'')+'</span>'+
+      '<span class="sym">'+cat.sym+'</span>'+
+      '<span class="cnt">'+count+'</span>';
+    el.addEventListener('click', function(){
+      activeCat = code;
+      rebuildDeck();
+      buildTiles();
+    });
+    return el;
+  }
+
+  /* ---------- deck building ---------- */
+  function currentPool(){
+    return CARDS.filter(function(c){
+      var catOk = activeCat==='ALL' || c.c===activeCat;
+      var reviewOk = !reviewOnly || mastery[c.id] === 'review' || !mastery[c.id];
+      return catOk && reviewOk;
+    });
+  }
+
+  function rebuildDeck(){
+    var pool = currentPool();
+    order = pool.map(function(c){return c.id;});
+    pos = 0;
+    flipped = false;
+    render();
+  }
+
+  function shuffleDeck(){
+    for(var i=order.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t = order[i]; order[i]=order[j]; order[j]=t;
+    }
+    pos = 0;
+    flipped = false;
+    render();
+  }
+
+  function cardById(id){
+    for(var i=0;i<CARDS.length;i++){ if(CARDS[i].id===id) return CARDS[i]; }
+    return null;
+  }
+
+  /* ---------- rendering ---------- */
+  function render(){
+    var total = CARDS.length;
+    var masteredCount = Object.keys(mastery).filter(function(k){return mastery[k]==='got';}).length;
+    var reviewCount = Object.keys(mastery).filter(function(k){return mastery[k]==='review';}).length;
+    statTotal.textContent = total;
+    statMastered.textContent = masteredCount;
+    statReview.textContent = reviewCount;
+
+    if(order.length === 0){
+      cardEl.style.display = 'none';
+      var stage = document.querySelector('.stage');
+      var existingEmpty = document.getElementById('emptyMsg');
+      if(!existingEmpty){
+        var msg = document.createElement('div');
+        msg.className = 'empty';
+        msg.id = 'emptyMsg';
+        msg.textContent = 'Nothing left in this filter — nice work. Switch topics or turn off review-only mode.';
+        stage.appendChild(msg);
+      }
+      posText.textContent = '00 / 00';
+      doseFill.style.width = '0%';
+      return;
+    } else {
+      cardEl.style.display = '';
+      var em = document.getElementById('emptyMsg');
+      if(em) em.remove();
+    }
+
+    var id = order[pos];
+    var card = cardById(id);
+    var catMeta = CATS.filter(function(c){return c.code===card.c;})[0];
+
+    cardTagText.textContent = catMeta.sym.toUpperCase() + ' · ' + String(card.catIndex).padStart(2,'0');
+    cardSide.textContent = flipped ? 'ANSWER' : 'QUESTION';
+    cardSide.className = 'side' + (flipped ? ' answer-mode' : '');
+    cardText.textContent = flipped ? card.a : card.q;
+    cardEl.classList.toggle('is-answer', flipped);
+    cardHint.style.display = flipped ? 'none' : '';
+    actionsEl.hidden = !flipped;
+
+    posText.textContent = String(pos+1).padStart(2,'0') + ' / ' + String(order.length).padStart(2,'0');
+    doseFill.style.width = ((pos) / Math.max(order.length-1,1) * 100) + '%';
+
+    document.getElementById('prevBtn').disabled = pos === 0;
+    document.getElementById('nextBtn').disabled = pos === order.length-1;
+  }
+
+  /* ---------- interactions ---------- */
+  function flip(){
+    if(order.length===0) return;
+    flipped = !flipped;
+    render();
+  }
+
+  function go(delta){
+    if(order.length===0) return;
+    var next = pos + delta;
+    if(next < 0 || next > order.length-1) return;
+    pos = next;
+    flipped = false;
+    render();
+  }
+
+  function mark(status){
+    if(order.length===0 || !flipped) return;
+    var id = order[pos];
+    mastery[id] = status;
+    saveMastery();
+    if(pos < order.length-1){
+      go(1);
+    } else {
+      render();
+    }
+  }
+
+  cardEl.addEventListener('click', function(e){
+    if(actionsEl.contains(e.target)) return;
+    flip();
+  });
+  cardEl.addEventListener('keydown', function(e){
+    if(e.key===' ' || e.key==='Enter'){ e.preventDefault(); flip(); }
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', function(){ go(-1); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ go(1); });
+  document.getElementById('reviewBtn').addEventListener('click', function(){ mark('review'); });
+  document.getElementById('gotBtn').addEventListener('click', function(){ mark('got'); });
+  document.getElementById('shuffleBtn').addEventListener('click', shuffleDeck);
+
+  document.getElementById('unmasteredToggle').addEventListener('click', function(){
+    reviewOnly = !reviewOnly;
+    switchEl.classList.toggle('on', reviewOnly);
+    rebuildDeck();
+  });
+
+  function resetProgress(){
+    if(confirm('Clear all saved progress on this deck?')){
+      mastery = {};
+      saveMastery();
+      rebuildDeck();
+    }
+  }
+  document.getElementById('resetBtn').addEventListener('click', resetProgress);
+  document.getElementById('resetLink').addEventListener('click', resetProgress);
+
+  window.addEventListener('keydown', function(e){
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if(e.key === 'ArrowRight'){ go(1); }
+    else if(e.key === 'ArrowLeft'){ go(-1); }
+    else if(e.key === 'g' || e.key === 'G'){ mark('got'); }
+    else if(e.key === 'r' || e.key === 'R'){ mark('review'); }
+    else if(e.key === 's' || e.key === 'S'){ shuffleDeck(); }
+  });
+
+  // basic swipe support for touch devices
+  (function(){
+    var startX = null;
+    cardEl.addEventListener('touchstart', function(e){ startX = e.touches[0].clientX; }, {passive:true});
+    cardEl.addEventListener('touchend', function(e){
+      if(startX === null) return;
+      var dx = e.changedTouches[0].clientX - startX;
+      if(Math.abs(dx) > 60){ dx < 0 ? go(1) : go(-1); }
+      startX = null;
+    }, {passive:true});
+  })();
+
+  /* ---------- init ---------- */
+  buildTiles();
+  rebuildDeck();
+
+})();
+</script>
 </body>
 </html>
-
-```
